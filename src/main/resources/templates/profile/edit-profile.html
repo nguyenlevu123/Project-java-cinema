@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-20260519')}"/>
+    <title>Edit Profile</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/profile}" class="is-active">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Chinh sua ho so</h1>
+
+        <div class="card form-card card--accent">
+            <div class="card__body stack">
+                <p><b>Email:</b> <span th:text="${userEmail}"></span></p>
+
+                <form th:action="@{/profile/update}" th:object="${profileUpdateForm}" method="post">
+                    <div class="field">
+                        <label>Full name</label>
+                        <input type="text" th:field="*{fullName}" autocomplete="name"/>
+                        <div th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn--primary" type="submit">Luu</button>
+                        <a class="btn btn--ghost" th:href="@{/profile}">Quay lai</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

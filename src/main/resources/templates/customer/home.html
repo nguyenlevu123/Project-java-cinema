@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='customer-home-20260520')}"/>
+    <title>Smart Cinema</title>
+</head>
+<body class="customer-home-body">
+<header class="customer-home-topbar">
+    <div class="customer-home-container customer-home-topbar__inner">
+        <a class="customer-home-brand" th:href="@{/customer/home}">
+            <span class="customer-home-brand__mark" aria-hidden="true"></span>
+            <span>SMART CINEMA</span>
+        </a>
+
+        <nav class="customer-home-nav" aria-label="Điều hướng chính">
+            <a class="is-active" th:href="@{/customer/home}">Trang chủ</a>
+            <a th:href="@{/customer/movies}">Phim</a>
+            <a href="#cinemas">Rạp chiếu</a>
+            <a href="#promotions">Khuyến mãi</a>
+        </nav>
+
+        <div class="customer-home-account">
+            <a th:if="${sessionUser == null}" class="customer-home-login" th:href="@{/login}">Đăng nhập</a>
+            <a th:if="${sessionUser == null}" class="customer-home-register" th:href="@{/register}">Đăng ký</a>
+
+            <a th:if="${sessionUser != null}" class="customer-home-login" th:href="@{/customer/bookings/history}">Booking</a>
+            <a th:if="${sessionUser != null}" class="customer-home-login" th:href="@{/profile}">Profile</a>
+            <form th:if="${sessionUser != null}" th:action="@{/auth/logout}" method="post">
+                <button class="customer-home-register" type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="customer-home-main">
+    <section class="customer-hero">
+        <img th:if="${heroMovie != null and heroMovie.posterUrl != null and !#strings.isEmpty(heroMovie.posterUrl)}"
+             class="customer-hero__image"
+             th:src="${heroMovie.posterUrl}"
+             th:alt="${heroMovie.title}"/>
+        <img th:unless="${heroMovie != null and heroMovie.posterUrl != null and !#strings.isEmpty(heroMovie.posterUrl)}"
+             class="customer-hero__image"
+             src="https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg"
+             alt="Smart Cinema"/>
+        <div class="customer-hero__shade" aria-hidden="true"></div>
+
+        <div class="customer-home-container customer-hero__inner">
+            <div class="customer-hero__panel">
+                <div class="customer-hero__badges">
+                    <span>Phim bán vé hot</span>
+                    <span>Suất mới</span>
+                </div>
+
+                <h1 th:text="${heroMovie != null ? heroMovie.title : 'Hành Tinh Cát: Kỷ Nguyên Mới'}">
+                    Hành Tinh Cát: Kỷ Nguyên Mới
+                </h1>
+
+                <p th:if="${heroMovie != null and !#lists.isEmpty(heroMovie.genres)}">
+                    <span th:text="${#strings.listJoin(heroMovie.genres, ', ')}">Khoa học viễn tưởng</span>
+                    <span> | </span>
+                    <span th:text="${heroMovie.durationMinutes} + ' phút'">166 phút</span>
+                </p>
+                <p th:unless="${heroMovie != null and !#lists.isEmpty(heroMovie.genres)}">
+                    Không phô trương, thấp thoáng các bản giao hưởng đời cát cháy bỏng.
+                </p>
+
+                <div class="customer-hero__actions">
+                    <a th:if="${heroMovie != null}"
+                       class="customer-home-btn customer-home-btn--primary"
+                       th:href="@{/customer/movies/{id}/showtimes(id=${heroMovie.id})}">Đặt vé ngay</a>
+                    <a th:unless="${heroMovie != null}"
+                       class="customer-home-btn customer-home-btn--primary"
+                       th:href="@{/customer/movies}">Đặt vé ngay</a>
+
+                    <a th:if="${heroMovie != null}"
+                       class="customer-home-btn customer-home-btn--dark"
+                       th:href="@{/customer/movies/{id}(id=${heroMovie.id})}">Xem trailer</a>
+                    <a th:unless="${heroMovie != null}"
+                       class="customer-home-btn customer-home-btn--dark"
+                       th:href="@{/customer/movies}">Xem trailer</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="now-showing" class="customer-home-section">
+        <div class="customer-home-container">
+            <div class="customer-section-head">
+                <div>
+                    <p class="customer-home-eyebrow">Cập nhật hằng ngày</p>
+                    <h2>Phim Đang Chiếu</h2>
+                    <span class="customer-title-rule" aria-hidden="true"></span>
+                </div>
+                <a class="customer-section-link" th:href="@{/customer/movies}">Xem tất cả -></a>
+            </div>
+
+            <div class="customer-movie-grid" th:if="${!#lists.isEmpty(featuredMovies)}">
+                <article class="customer-movie-card" th:each="m,st : ${featuredMovies}">
+                    <a class="customer-movie-card__poster" th:href="@{/customer/movies/{id}(id=${m.id})}">
+                        <span class="customer-rating" th:text="${st.even ? 'T18' : 'T13'}">T18</span>
+                        <span class="customer-format" th:text="${st.even ? 'IMAX' : '2D'}">IMAX</span>
+                        <img th:if="${m.posterUrl != null and !#strings.isEmpty(m.posterUrl)}"
+                             th:src="${m.posterUrl}"
+                             th:alt="${m.title}"/>
+                        <span th:if="${m.posterUrl == null or #strings.isEmpty(m.posterUrl)}"
+                              class="customer-poster-fallback">SMART CINEMA</span>
+                    </a>
+                    <h3 th:text="${m.title}">Tên phim</h3>
+                    <p>
+                        <span th:text="${m.durationMinutes} + ' phút'">120 phút</span>
+                        <span th:if="${!#lists.isEmpty(m.genres)}"> | </span>
+                        <span th:if="${!#lists.isEmpty(m.genres)}" th:text="${#strings.listJoin(m.genres, ', ')}">Hành động</span>
+                    </p>
+                    <div class="customer-movie-card__actions">
+                        <a th:href="@{/customer/movies/{id}(id=${m.id})}">Chi tiết</a>
+                        <a th:href="@{/customer/movies/{id}/showtimes(id=${m.id})}">Đặt vé</a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="customer-empty-state" th:if="${#lists.isEmpty(featuredMovies)}">
+                Chưa có phim đang chiếu.
+            </div>
+        </div>
+    </section>
+
+    <section id="promotions" class="customer-home-section customer-home-section--soft">
+        <div class="customer-home-container">
+            <div class="customer-section-head customer-section-head--center">
+                <div>
+                    <p class="customer-home-eyebrow">Đặc quyền thành viên</p>
+                    <h2>Ưu đãi độc quyền</h2>
+                    <span class="customer-title-rule" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <div class="customer-promo-grid">
+                <article class="customer-promo-card customer-promo-card--red">
+                    <span class="customer-promo-card__icon" aria-hidden="true">◇</span>
+                    <h3>Thẻ Membership Gold</h3>
+                    <p>Giảm ngay 20% cho mọi suất chiếu IMAX.</p>
+                </article>
+                <article class="customer-promo-card customer-promo-card--blue">
+                    <span class="customer-promo-card__icon" aria-hidden="true">×</span>
+                    <h3>Combo Bắp Nước XXL</h3>
+                    <p>Ưu đãi mua 1 tặng 1 vào thứ hai hằng tuần.</p>
+                </article>
+                <article class="customer-promo-card customer-promo-card--black">
+                    <span class="customer-promo-card__icon" aria-hidden="true">✦</span>
+                    <h3>Quà Tặng Sinh Nhật</h3>
+                    <p>Nhận ngay 2 vé xem phim miễn phí trong tháng sinh nhật.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="customer-home-section">
+        <div class="customer-home-container">
+            <div class="customer-section-head">
+                <div>
+                    <p class="customer-home-eyebrow">Sắp ra mắt</p>
+                    <h2>Chờ Đón Siêu Phẩm</h2>
+                    <span class="customer-title-rule" aria-hidden="true"></span>
+                </div>
+                <div class="customer-slider-buttons" aria-hidden="true">
+                    <span>&lt;</span>
+                    <span>&gt;</span>
+                </div>
+            </div>
+
+            <div class="customer-coming-grid">
+                <article class="customer-coming-card">
+                    <img src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=420&q=80" alt="Thế Giới Kỳ Diệu"/>
+                    <h3>Thế Giới Kỳ Diệu</h3>
+                </article>
+                <article class="customer-coming-card">
+                    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=420&q=80" alt="Điệp Viên Số 7"/>
+                    <h3>Điệp Viên Số 7</h3>
+                </article>
+                <article class="customer-coming-card">
+                    <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=420&q=80" alt="Rừng Đen"/>
+                    <h3>Rừng Đen</h3>
+                </article>
+                <article class="customer-coming-card">
+                    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=420&q=80" alt="Thành Phố Vô Tận"/>
+                    <h3>Thành Phố Vô Tận</h3>
+                </article>
+                <article class="customer-coming-card">
+                    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=420&q=80" alt="Vương Quốc Cuối Cùng"/>
+                    <h3>Vương Quốc Cuối Cùng</h3>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="cinemas" class="customer-home-section customer-home-cta-section">
+        <div class="customer-home-container customer-cta-grid">
+            <article class="customer-subscribe-card">
+                <div>
+                    <h2>Đừng bỏ lỡ suất chiếu sớm!</h2>
+                    <p>Đăng ký thành viên ngay để nhận mã giảm giá 50% cho vé xem phim đầu tiên và các ưu đãi VIP khác.</p>
+                </div>
+                <form class="customer-subscribe-form" action="#" method="get">
+                    <input type="email" name="email" placeholder="Nhập email của bạn" aria-label="Email"/>
+                    <button type="submit">Đăng ký</button>
+                </form>
+            </article>
+
+            <article class="customer-app-card">
+                <span class="customer-app-card__phone" aria-hidden="true"></span>
+                <h2>Trải nghiệm di động</h2>
+                <p>Đặt vé, tặng điểm và nhận ưu đãi tức thì với một chạm.</p>
+                <a href="#">Apple App Store</a>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer class="customer-footer">
+    <div class="customer-home-container customer-footer__grid">
+        <div>
+            <a class="customer-footer__brand" th:href="@{/customer/home}">
+                <span class="customer-home-brand__mark" aria-hidden="true"></span>
+                <span>SMART CINEMA</span>
+            </a>
+            <p>Nâng tầm trải nghiệm điện ảnh của bạn với chất lượng trình chiếu đỉnh cao.</p>
+        </div>
+        <div>
+            <h3>Dịch vụ</h3>
+            <a th:href="@{/customer/movies}">Lịch chiếu theo rạp</a>
+            <a th:href="@{/customer/movies}">Phim đang hot</a>
+            <a th:href="@{/customer/bookings/history}">Đặt vé theo nhóm</a>
+            <a href="#promotions">Sự kiện đặc biệt</a>
+        </div>
+        <div>
+            <h3>Hỗ trợ</h3>
+            <a href="#">Trung tâm trợ giúp</a>
+            <a href="#">Chính sách hoàn tiền</a>
+            <a href="#">Góp ý khách hàng</a>
+            <a href="#">Tuyển dụng</a>
+        </div>
+        <div>
+            <h3>Liên hệ</h3>
+            <p>1900 1234</p>
+            <p>hi@smartcinema.vn</p>
+        </div>
+    </div>
+    <div class="customer-home-container customer-footer__bottom">
+        <span>© 2026 Smart Cinema. All rights reserved.</span>
+        <span>Privacy Policy&nbsp;&nbsp;&nbsp;Terms of Service&nbsp;&nbsp;&nbsp;Sitemap</span>
+    </div>
+</footer>
+</body>
+</html>

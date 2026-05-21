@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260521')}"/>
+    <title>Nhân viên - Quầy vé</title>
+</head>
+<body class="admin-body staff-body">
+<div class="admin-shell staff-shell">
+    <aside class="admin-sidebar">
+        <a class="admin-brand" th:href="@{/staff/home}">
+            <span class="admin-brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="M7 9h10"></path>
+                    <path d="M7 13h5"></path>
+                </svg>
+            </span>
+            <span>SMART CINEMA</span>
+        </a>
+
+        <div class="admin-usercard">
+            <div class="admin-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <div>
+                <div class="admin-user__name"
+                     th:text="${sessionUser != null ? sessionUser.fullName : 'Nhân viên'}">Nhân viên</div>
+                <div class="admin-user__meta">Quầy vé SMART CINEMA</div>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <a th:href="@{/staff/home}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 13h8V3H3v10Z"></path>
+                        <path d="M13 21h8V11h-8v10Z"></path>
+                        <path d="M13 3h8v6h-8V3Z"></path>
+                        <path d="M3 21h8v-6H3v6Z"></path>
+                    </svg>
+                </span>
+                Tổng quan
+            </a>
+            <a th:href="@{/staff/showtimes}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 2v3"></path>
+                        <path d="M16 2v3"></path>
+                        <path d="M3 7h18"></path>
+                        <path d="M5 22h14a2 2 0 0 0 2-2V7H3v13a2 2 0 0 0 2 2Z"></path>
+                        <path d="M8 11h4"></path>
+                        <path d="M8 15h6"></path>
+                    </svg>
+                </span>
+                Suất chiếu
+            </a>
+            <a class="is-active" th:href="@{/staff/counter}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"></path>
+                        <path d="M6 15h8"></path>
+                        <path d="M16 11h2"></path>
+                    </svg>
+                </span>
+                Quầy vé
+            </a>
+            <a th:href="@{/profile}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </span>
+                Hồ sơ
+            </a>
+        </nav>
+
+        <div class="admin-sidebar__footer">
+            <form th:action="@{/auth/logout}" method="post">
+                <button class="admin-export" type="submit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <path d="M16 17l5-5-5-5"></path>
+                        <path d="M21 12H9"></path>
+                    </svg>
+                    Đăng xuất
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Quầy vé</h1>
+                <div class="admin-subtitle">Nhập mã booking để kiểm tra và xuất vé tại quầy.</div>
+            </div>
+        </div>
+
+        <div th:if="${bookingNotFound}" class="alert alert--danger" style="margin-bottom:12px;">Không tìm thấy booking.</div>
+        <div th:if="${searchEmpty}" class="alert alert--warn" style="margin-bottom:12px;">Vui lòng nhập mã booking.</div>
+        <div th:if="${searchInvalid}" class="alert alert--danger" style="margin-bottom:12px;">Mã booking không hợp lệ.</div>
+
+        <section class="admin-card">
+            <div class="admin-card__head">
+                <div class="admin-card__title">Tra cứu booking</div>
+            </div>
+            <div class="admin-card__body">
+                <form th:action="@{/staff/counter/search}" method="get" class="admin-headtools" style="justify-content:flex-start;">
+                    <div class="admin-search" role="search" style="width:min(520px, 100%);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                        <input name="q" type="search" inputmode="numeric" placeholder="Nhập mã booking (vd: 123 hoặc #123)" th:value="${q}" />
+                    </div>
+                    <button class="btn btn--primary btn--sm" type="submit">Kiểm tra</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
+

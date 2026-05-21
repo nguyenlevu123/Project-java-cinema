@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title>Nhân viên - Chi tiết suất chiếu</title>
+</head>
+<body class="admin-body staff-body">
+<div class="admin-shell staff-shell">
+    <aside class="admin-sidebar">
+        <a class="admin-brand" th:href="@{/staff/home}">
+            <span class="admin-brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="M7 9h10"></path>
+                    <path d="M7 13h5"></path>
+                </svg>
+            </span>
+            <span>SMART CINEMA</span>
+        </a>
+
+        <div class="admin-usercard">
+            <div class="admin-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <div>
+                <div class="admin-user__name"
+                     th:text="${sessionUser != null ? sessionUser.fullName : 'Nhân viên'}">Nhân viên</div>
+                <div class="admin-user__meta">Quầy vé SMART CINEMA</div>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <a th:href="@{/staff/home}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 13h8V3H3v10Z"></path>
+                        <path d="M13 21h8V11h-8v10Z"></path>
+                        <path d="M13 3h8v6h-8V3Z"></path>
+                        <path d="M3 21h8v-6H3v6Z"></path>
+                    </svg>
+                </span>
+                Tổng quan
+            </a>
+            <a class="is-active" th:href="@{/staff/showtimes}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 2v3"></path>
+                        <path d="M16 2v3"></path>
+                        <path d="M3 7h18"></path>
+                        <path d="M5 22h14a2 2 0 0 0 2-2V7H3v13a2 2 0 0 0 2 2Z"></path>
+                        <path d="M8 11h4"></path>
+                        <path d="M8 15h6"></path>
+                    </svg>
+                </span>
+                Suất chiếu
+            </a>
+            <a th:href="@{/staff/counter}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"></path>
+                        <path d="M6 15h8"></path>
+                        <path d="M16 11h2"></path>
+                    </svg>
+                </span>
+                Quầy vé
+            </a>
+            <a th:href="@{/profile}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </span>
+                Hồ sơ
+            </a>
+        </nav>
+
+        <div class="admin-sidebar__footer">
+            <form th:action="@{/auth/logout}" method="post">
+                <button class="admin-export" type="submit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <path d="M16 17l5-5-5-5"></path>
+                        <path d="M21 12H9"></path>
+                    </svg>
+                    Đăng xuất
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Chi tiết suất chiếu</h1>
+                <div class="admin-subtitle" th:text="${showtime.movie.title}">Tên phim</div>
+            </div>
+            <div class="admin-headtools">
+                <a class="btn btn--ghost" th:href="@{/staff/showtimes}">Danh sách</a>
+                <a class="btn btn--ghost" th:href="@{/staff/showtimes/{id}/seats(id=${showtime.id})}">Sơ đồ ghế</a>
+                <a class="btn btn--primary" th:href="@{/staff/showtimes/{id}/bookings(id=${showtime.id})}">Booking</a>
+            </div>
+        </div>
+
+        <div th:if="${soldOut}" class="alert alert--danger" style="margin-bottom:12px;">Suất chiếu này đã hết vé.</div>
+
+        <section class="admin-card">
+            <div class="admin-card__body">
+                <div class="admin-grid-2wide" style="grid-template-columns: 280px minmax(0, 1fr);">
+                    <div class="ops-poster ops-poster--lg">
+                        <img th:if="${showtime.movie.posterUrl != null and !#strings.isEmpty(showtime.movie.posterUrl)}"
+                             th:src="${showtime.movie.posterUrl}" alt="poster"/>
+                        <img th:if="${showtime.movie.posterUrl == null or #strings.isEmpty(showtime.movie.posterUrl)}"
+                             src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="poster"/>
+                    </div>
+
+                    <div class="admin-stack">
+                        <div>
+                            <span class="admin-badge admin-badge--bad" th:if="${soldOut}">Hết vé</span>
+                            <span class="admin-badge admin-badge--ok" th:if="${!soldOut and showtime.status.name() != 'CANCELLED'}">Sẵn sàng bán vé</span>
+                            <span class="admin-badge admin-badge--bad" th:if="${showtime.status.name() == 'CANCELLED'}">Đã hủy</span>
+                        </div>
+
+                        <div class="ops-facts">
+                            <div class="ops-fact">
+                                <div class="ops-fact__label">Mã suất</div>
+                                <div class="ops-fact__value" th:text="${showtime.id}">0</div>
+                            </div>
+                            <div class="ops-fact">
+                                <div class="ops-fact__label">Phòng</div>
+                                <div class="ops-fact__value" th:text="${showtime.room.name}">Phòng</div>
+                            </div>
+                            <div class="ops-fact">
+                                <div class="ops-fact__label">Bắt đầu</div>
+                                <div class="ops-fact__value" th:text="${#temporals.format(showtime.startTime, 'HH:mm dd/MM/yyyy')}">--</div>
+                            </div>
+                            <div class="ops-fact">
+                                <div class="ops-fact__label">Kết thúc</div>
+                                <div class="ops-fact__value" th:text="${#temporals.format(showtime.endTime, 'HH:mm dd/MM/yyyy')}">--</div>
+                            </div>
+                            <div class="ops-fact">
+                                <div class="ops-fact__label">Trạng thái lịch</div>
+                                <div class="ops-fact__value" th:text="${showtime.status}">SCHEDULED</div>
+                            </div>
+                            <div class="ops-fact">
+                                <div class="ops-fact__label">Thời lượng phim</div>
+                                <div class="ops-fact__value" th:text="${showtime.movie.durationMinutes} + ' phút'">0 phút</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <a class="btn btn--ghost" th:href="@{/staff/showtimes/{id}/seats(id=${showtime.id})}">Kiểm tra ghế</a>
+                            <a class="btn btn--primary" th:href="@{/staff/showtimes/{id}/bookings(id=${showtime.id})}">Xem booking</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

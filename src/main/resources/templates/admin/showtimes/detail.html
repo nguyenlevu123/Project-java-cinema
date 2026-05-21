@@ -1,0 +1,135 @@
+<!--
+  File: detail.html
+  CORE: CORE-05 - Quan ly suat chieu & chong xung dot phong
+
+  Chuc nang:
+  - Hien thi chi tiet 1 suat chieu (Admin).
+
+  Vi sao can:
+  - Giup admin xem thong tin lich chieu da luu (movie/room/start/end/status).
+-->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title>Admin - Chi tiet suat chieu</title>
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside class="admin-sidebar" th:replace="~{admin/fragments/sidebar :: sidebar('showtimes')}">
+        <a class="admin-brand" th:href="@{/admin/home}">
+            <span class="admin-brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 4h10a2 2 0 0 1 2 2v2H5V6a2 2 0 0 1 2-2Z"></path>
+                    <path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8Z"></path>
+                    <path d="M9 14h6"></path>
+                </svg>
+            </span>
+            <span>SMART CINEMA</span>
+        </a>
+
+        <div class="admin-usercard">
+            <div class="admin-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <div>
+                <div class="admin-user__name"
+                     th:text="${sessionUser != null ? sessionUser.fullName : 'Quan tri vien'}">Quan tri vien</div>
+                <div class="admin-user__meta">He thong SMART CINEMA</div>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <a th:href="@{/admin/home}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 13h8V3H3v10Z"></path>
+                        <path d="M13 21h8V11h-8v10Z"></path>
+                        <path d="M13 3h8v6h-8V3Z"></path>
+                        <path d="M3 21h8v-6H3v6Z"></path>
+                    </svg>
+                </span>
+                Tong quan
+            </a>
+            <a th:href="@{/admin/movies}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 7h16"></path>
+                        <path d="M4 17h16"></path>
+                        <path d="M6 7v10"></path>
+                        <path d="M18 7v10"></path>
+                        <path d="M9 7v10"></path>
+                        <path d="M15 7v10"></path>
+                    </svg>
+                </span>
+                Quan ly phim
+            </a>
+            <a class="is-active" th:href="@{/admin/showtimes}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 2v3"></path>
+                        <path d="M16 2v3"></path>
+                        <path d="M3 7h18"></path>
+                        <path d="M5 22h14a2 2 0 0 0 2-2V7H3v13a2 2 0 0 0 2 2Z"></path>
+                        <path d="M8 11h4"></path>
+                        <path d="M8 15h6"></path>
+                    </svg>
+                </span>
+                Lich chieu
+            </a>
+        </nav>
+
+        <div class="admin-sidebar__footer">
+            <a class="admin-export" href="#" onclick="return false;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
+                    <path d="M12 3v12"></path>
+                    <path d="m7 10 5 5 5-5"></path>
+                    <path d="M5 21h14"></path>
+                </svg>
+                Xuat bao cao
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Chi tiet suat chieu</h1>
+                <div class="admin-subtitle">
+                    ID: <span th:text="${showtime.id}">0</span>
+                </div>
+            </div>
+            <div class="admin-headtools">
+                <a class="btn btn--ghost" th:href="@{/admin/showtimes}">Quay lai danh sach</a>
+                <a class="btn btn--primary" th:href="@{/admin/showtimes/edit/{id}(id=${showtime.id})}">Chinh sua</a>
+                <form th:action="@{/admin/showtimes/delete/{id}(id=${showtime.id})}" method="post">
+                    <button class="btn btn--secondary" type="submit" onclick="return confirm('Delete this showtime?')">Xoa</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${showtimeUpdated}" class="alert alert--success">Cap nhat suat chieu thanh cong.</div>
+
+        <section class="admin-card" style="margin-top:12px; max-width:920px;">
+            <div class="admin-card__body stack" style="gap:10px;">
+                <p><b>Movie:</b>
+                    <a th:href="@{/admin/movies/{id}(id=${showtime.movie.id})}" th:text="${showtime.movie.title}"></a>
+                </p>
+                <p><b>Room:</b> <span th:text="${showtime.room.name}"></span></p>
+                <p><b>Start time:</b> <span th:text="${showtime.startTime}"></span></p>
+                <p><b>End time:</b> <span th:text="${showtime.endTime}"></span></p>
+                <p><b>Status:</b> <span th:text="${showtime.status}"></span></p>
+                <p><b>Created at:</b> <span th:text="${showtime.createdAt}"></span></p>
+                <p><b>Updated at:</b> <span th:text="${showtime.updatedAt}"></span></p>
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

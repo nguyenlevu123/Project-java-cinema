@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-20260519')}"/>
+    <title>Dang nhap</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/auth/login}" class="is-active">Dang nhap</a>
+            <a th:href="@{/auth/register}">Dang ky</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Dang nhap</h1>
+
+        <div th:if="${registerSuccess}" class="alert alert--success">
+            Register successfully. Please login.
+        </div>
+
+        <div class="card form-card">
+            <div class="card__body">
+                <form th:action="@{/auth/login}" th:object="${loginForm}" method="post">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert--danger">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="email" th:field="*{email}" autocomplete="email"/>
+                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password" th:field="*{password}" autocomplete="current-password"/>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn--primary" type="submit">Dang nhap</button>
+                        <a class="btn btn--ghost" th:href="@{/auth/register}">Tao tai khoan</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>

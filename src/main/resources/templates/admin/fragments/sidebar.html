@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="admin-sidebar" th:fragment="sidebar(active)">
+    <a class="admin-brand" th:href="@{/admin/home}">
+        <span class="admin-brand__logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 4h10a2 2 0 0 1 2 2v2H5V6a2 2 0 0 1 2-2Z"></path>
+                <path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8Z"></path>
+                <path d="M9 14h6"></path>
+            </svg>
+        </span>
+        <span>SMART CINEMA</span>
+    </a>
+
+    <div class="admin-usercard">
+        <div class="admin-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21a8 8 0 0 0-16 0"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </div>
+        <div>
+            <div class="admin-user__name"
+                 th:text="${sessionUser != null ? sessionUser.fullName : 'Quản trị viên'}">Quản trị viên</div>
+            <div class="admin-user__meta">Hệ thống SMART CINEMA</div>
+        </div>
+    </div>
+
+    <nav class="admin-nav">
+        <a th:classappend="${active == 'home'} ? ' is-active' : ''" th:href="@{/admin/home}">
+            <span class="admin-nav__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 13h8V3H3v10Z"></path>
+                    <path d="M13 21h8V11h-8v10Z"></path>
+                    <path d="M13 3h8v6h-8V3Z"></path>
+                    <path d="M3 21h8v-6H3v6Z"></path>
+                </svg>
+            </span>
+            Tổng quan
+        </a>
+        <a th:classappend="${active == 'movies'} ? ' is-active' : ''" th:href="@{/admin/movies}">
+            <span class="admin-nav__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 7h16"></path>
+                    <path d="M4 17h16"></path>
+                    <path d="M6 7v10"></path>
+                    <path d="M18 7v10"></path>
+                    <path d="M9 7v10"></path>
+                    <path d="M15 7v10"></path>
+                </svg>
+            </span>
+            Quản lý phim
+        </a>
+        <a th:classappend="${active == 'showtimes'} ? ' is-active' : ''" th:href="@{/admin/showtimes}">
+            <span class="admin-nav__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 2v3"></path>
+                    <path d="M16 2v3"></path>
+                    <path d="M3 7h18"></path>
+                    <path d="M5 22h14a2 2 0 0 0 2-2V7H3v13a2 2 0 0 0 2 2Z"></path>
+                    <path d="M8 11h4"></path>
+                    <path d="M8 15h6"></path>
+                </svg>
+            </span>
+            Lịch chiếu
+        </a>
+        <a th:classappend="${active == 'users'} ? ' is-active' : ''" th:href="@{/admin/users}">
+            <span class="admin-nav__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </span>
+            Tài khoản
+        </a>
+        <a th:href="@{/profile}">
+            <span class="admin-nav__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </span>
+            Hồ sơ
+        </a>
+    </nav>
+
+    <div class="admin-sidebar__footer">
+        <form th:action="@{/auth/logout}" method="post">
+            <button class="admin-export" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <path d="M16 17l5-5-5-5"></path>
+                    <path d="M21 12H9"></path>
+                </svg>
+                Đăng xuất
+            </button>
+        </form>
+    </div>
+</aside>
+</body>
+</html>

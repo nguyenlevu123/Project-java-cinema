@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title th:text="${mode == 'edit' ? 'Chỉnh sửa tài khoản' : 'Thêm tài khoản mới'}">User Form</title>
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments/sidebar :: sidebar('users')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1 th:text="${mode == 'edit' ? 'Chỉnh sửa tài khoản' : 'Thêm tài khoản mới'}">User Form</h1>
+                <div class="admin-subtitle">Nhập thông tin tài khoản dưới đây để lưu vào hệ thống.</div>
+            </div>
+            <div class="admin-headtools">
+                <a class="btn btn--ghost" th:href="@{/admin/users}">Quay lại danh sách</a>
+            </div>
+        </div>
+
+        <div class="admin-card" style="max-width:640px;">
+            <div class="admin-card__body">
+                <form th:action="${mode == 'edit'} ? @{/admin/users/update/{id}(id=${userId})} : @{/admin/users/save}"
+                      th:object="${userForm}" method="post" class="stack" style="gap:16px;">
+                      
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert--danger">
+                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="email" style="font-weight:600; display:block; margin-bottom:4px;">Email</label>
+                        <input type="email" id="email" th:field="*{email}" placeholder="example@domain.com" required maxlength="100"/>
+                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="alert alert--danger" style="margin-top:4px; padding:6px 12px; font-size:13px;">Lỗi Email</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="fullName" style="font-weight:600; display:block; margin-bottom:4px;">Họ và tên</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" placeholder="Nhập họ và tên đầy đủ" required maxlength="100"/>
+                        <div th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="alert alert--danger" style="margin-top:4px; padding:6px 12px; font-size:13px;">Lỗi Họ tên</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="role" style="font-weight:600; display:block; margin-bottom:4px;">Vai trò</label>
+                        <select id="role" th:field="*{role}">
+                            <option th:each="r : ${allRoles}" th:value="${r}" th:text="${r.name()}"></option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="alert alert--danger" style="margin-top:4px; padding:6px 12px; font-size:13px;">Lỗi Vai trò</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="status" style="font-weight:600; display:block; margin-bottom:4px;">Trạng thái tài khoản</label>
+                        <select id="status" th:field="*{status}">
+                            <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s.name() == 'ACTIVE' ? 'Hoạt động (ACTIVE)' : 'Bị khóa (LOCKED)'}"></option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('status')}" th:errors="*{status}" class="alert alert--danger" style="margin-top:4px; padding:6px 12px; font-size:13px;">Lỗi Trạng thái</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password" style="font-weight:600; display:block; margin-bottom:4px;">
+                            <span th:text="${mode == 'edit' ? 'Mật khẩu mới (Để trống nếu giữ nguyên)' : 'Mật khẩu'}">Mật khẩu</span>
+                        </label>
+                        <input type="password" id="password" th:field="*{password}" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"/>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="alert alert--danger" style="margin-top:4px; padding:6px 12px; font-size:13px;">Lỗi Mật khẩu</div>
+                    </div>
+
+                    <div class="btn-row" style="margin-top:20px; display:flex; gap:12px;">
+                        <button class="btn btn--primary" type="submit" th:text="${mode == 'edit' ? 'Lưu thay đổi' : 'Thêm tài khoản'}">Lưu</button>
+                        <a class="btn btn--ghost" th:href="@{/admin/users}">Hủy bỏ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

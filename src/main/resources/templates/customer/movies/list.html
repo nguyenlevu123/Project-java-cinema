@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-booking-20260519')}"/>
+    <title>Movie Selection</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/customer/movies}" class="is-active">Phim</a>
+            <a th:href="@{/customer/bookings/history}">Booking</a>
+            <a th:href="@{/profile}">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <section class="section-head">
+            <p class="eyebrow">CGV Booking</p>
+            <h1>MOVIE SELECTION</h1>
+        </section>
+
+        <div th:if="${movieNotFound}" class="alert alert--danger">Khong tim thay phim dang chieu.</div>
+
+        <div class="movie-selection-grid" th:if="${!#lists.isEmpty(movies)}">
+            <article class="movie-selection-card" th:each="m : ${movies}">
+                <div class="movie-poster-frame">
+                    <img th:if="${m.posterUrl != null and !#strings.isEmpty(m.posterUrl)}"
+                         th:src="${m.posterUrl}"
+                         th:alt="${m.title}"
+                         class="movie-selection-poster"/>
+                    <div th:if="${m.posterUrl == null or #strings.isEmpty(m.posterUrl)}"
+                         class="poster-placeholder">
+                        <span>Smart Cinema</span>
+                    </div>
+                </div>
+
+                <div class="movie-selection-body">
+                    <h2 class="movie-selection-title" th:text="${m.title}"></h2>
+                    <p class="movie-selection-meta">
+                        <span th:text="${m.durationMinutes} + ' phut'"></span>
+                        <span th:if="${!#lists.isEmpty(m.genres)}"> | </span>
+                        <span th:if="${!#lists.isEmpty(m.genres)}" th:text="${#strings.listJoin(m.genres, ', ')}"></span>
+                    </p>
+                    <div class="movie-selection-actions">
+                        <a class="btn btn--ghost btn--sm"
+                           th:href="@{/customer/movies/{id}(id=${m.id})}">Xem chi tiết</a>
+                        <a class="btn btn--primary btn--sm"
+                           th:href="@{/customer/movies/{id}/showtimes(id=${m.id})}">Mua vé</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div th:if="${#lists.isEmpty(movies)}" class="alert alert--warn">
+            Chua co phim dang chieu.
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

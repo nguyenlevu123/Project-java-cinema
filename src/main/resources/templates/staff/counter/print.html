@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260521')}"/>
+    <title>In vé - Booking #<span th:text="${booking.bookingId}">0</span></title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff; }
+            .print-wrap { box-shadow: none !important; border: 0 !important; }
+        }
+        .print-wrap {
+            width: min(820px, calc(100% - 32px));
+            margin: 18px auto;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .print-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+        }
+        .print-brand {
+            font-weight: 950;
+            color: var(--black);
+        }
+        .print-kv { padding: 16px; display: grid; gap: 10px; }
+        .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .kv {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            background: var(--surface);
+        }
+        .kv .k { font-size: 12px; font-weight: 900; color: var(--muted); text-transform: uppercase; }
+        .kv .v { font-size: 16px; font-weight: 950; color: var(--black); margin-top: 2px; }
+        .ticket-list { padding: 0 16px 16px; }
+    </style>
+</head>
+<body>
+<div class="print-wrap">
+    <div class="print-head">
+        <div>
+            <div class="print-brand">SMART CINEMA</div>
+            <div class="muted" style="font-weight:900;">Vé xem phim</div>
+        </div>
+        <div class="no-print">
+            <button class="btn btn--primary btn--sm" type="button" onclick="window.print()">In</button>
+        </div>
+    </div>
+
+    <div class="print-kv">
+        <div class="kv-grid">
+            <div class="kv">
+                <div class="k">Booking</div>
+                <div class="v">#<span th:text="${booking.bookingId}">0</span></div>
+            </div>
+            <div class="kv">
+                <div class="k">Trạng thái</div>
+                <div class="v" th:text="${booking.status}">CONFIRMED</div>
+            </div>
+            <div class="kv" style="grid-column:1 / -1;">
+                <div class="k">Phim</div>
+                <div class="v" th:text="${booking.movieTitle}">Movie</div>
+            </div>
+            <div class="kv">
+                <div class="k">Phòng</div>
+                <div class="v" th:text="${booking.roomName}">Room</div>
+            </div>
+            <div class="kv">
+                <div class="k">Giờ chiếu</div>
+                <div class="v">
+                    <span th:text="${#temporals.format(booking.startTime, 'HH:mm')}">--</span>
+                    <span> - </span>
+                    <span th:text="${#temporals.format(booking.endTime, 'HH:mm')}">--</span>
+                </div>
+            </div>
+            <div class="kv">
+                <div class="k">Ngày</div>
+                <div class="v" th:text="${#temporals.format(booking.startTime, 'dd/MM/yyyy')}">--</div>
+            </div>
+            <div class="kv">
+                <div class="k">Khách</div>
+                <div class="v" th:text="${booking.customerName}">--</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ticket-list">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Vé</th>
+                <th>Ghế</th>
+                <th>Giá</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${booking.tickets}">
+                <td><strong>#<span th:text="${t.ticketId}">0</span></strong></td>
+                <td th:text="${t.seatName}">A1</td>
+                <td th:text="${t.price}">0</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="divider" style="margin:12px 0;"></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;font-weight:950;">
+            <div class="muted">Tổng</div>
+            <div th:text="${booking.totalAmount}">0</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

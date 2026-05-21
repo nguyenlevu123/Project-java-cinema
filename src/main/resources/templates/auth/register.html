@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-20260519')}"/>
+    <title>Dang ky</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/auth/login}">Dang nhap</a>
+            <a th:href="@{/auth/register}" class="is-active">Dang ky</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Dang ky</h1>
+
+        <div class="card form-card">
+            <div class="card__body">
+                <form th:action="@{/auth/register}" th:object="${registerForm}" method="post">
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="email" th:field="*{email}" autocomplete="email"/>
+                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label>Full name</label>
+                        <input type="text" th:field="*{fullName}" autocomplete="name"/>
+                        <div th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password" th:field="*{password}" autocomplete="new-password"/>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label>Confirm password</label>
+                        <input type="password" th:field="*{confirmPassword}" autocomplete="new-password"/>
+                        <div th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn--primary" type="submit">Tao tai khoan</button>
+                        <a class="btn btn--ghost" th:href="@{/auth/login}">Da co tai khoan</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

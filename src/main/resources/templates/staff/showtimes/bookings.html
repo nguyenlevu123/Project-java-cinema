@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title>Nhân viên - Booking theo suất</title>
+</head>
+<body class="admin-body staff-body">
+<div class="admin-shell staff-shell">
+    <aside class="admin-sidebar">
+        <a class="admin-brand" th:href="@{/staff/home}">
+            <span class="admin-brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="M7 9h10"></path>
+                    <path d="M7 13h5"></path>
+                </svg>
+            </span>
+            <span>SMART CINEMA</span>
+        </a>
+
+        <div class="admin-usercard">
+            <div class="admin-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <div>
+                <div class="admin-user__name"
+                     th:text="${sessionUser != null ? sessionUser.fullName : 'Nhân viên'}">Nhân viên</div>
+                <div class="admin-user__meta">Quầy vé SMART CINEMA</div>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <a th:href="@{/staff/home}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 13h8V3H3v10Z"></path>
+                        <path d="M13 21h8V11h-8v10Z"></path>
+                        <path d="M13 3h8v6h-8V3Z"></path>
+                        <path d="M3 21h8v-6H3v6Z"></path>
+                    </svg>
+                </span>
+                Tổng quan
+            </a>
+            <a class="is-active" th:href="@{/staff/showtimes}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 2v3"></path>
+                        <path d="M16 2v3"></path>
+                        <path d="M3 7h18"></path>
+                        <path d="M5 22h14a2 2 0 0 0 2-2V7H3v13a2 2 0 0 0 2 2Z"></path>
+                        <path d="M8 11h4"></path>
+                        <path d="M8 15h6"></path>
+                    </svg>
+                </span>
+                Suất chiếu
+            </a>
+            <a th:href="@{/staff/counter}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"></path>
+                        <path d="M6 15h8"></path>
+                        <path d="M16 11h2"></path>
+                    </svg>
+                </span>
+                Quầy vé
+            </a>
+            <a th:href="@{/profile}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </span>
+                Hồ sơ
+            </a>
+        </nav>
+
+        <div class="admin-sidebar__footer">
+            <form th:action="@{/auth/logout}" method="post">
+                <button class="admin-export" type="submit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <path d="M16 17l5-5-5-5"></path>
+                        <path d="M21 12H9"></path>
+                    </svg>
+                    Đăng xuất
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Booking theo suất chiếu</h1>
+                <div class="admin-subtitle">
+                    <span th:text="${showtime.movie.title}">Tên phim</span>
+                    · <span th:text="${showtime.room.name}">Phòng</span>
+                    · <span th:text="${#temporals.format(showtime.startTime, 'HH:mm dd/MM/yyyy')}">--</span>
+                </div>
+            </div>
+            <div class="admin-headtools">
+                <a class="btn btn--ghost" th:href="@{/staff/showtimes/{id}(id=${showtime.id})}">Chi tiết</a>
+                <a class="btn btn--ghost" th:href="@{/staff/showtimes/{id}/seats(id=${showtime.id})}">Ghế</a>
+                <a class="btn btn--secondary" th:href="@{/staff/showtimes}">Danh sách</a>
+            </div>
+        </div>
+
+        <section class="admin-grid-4" aria-label="Thống kê booking">
+            <div class="admin-kpi staff-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"></path>
+                        <path d="M6 15h8"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Tổng booking</div>
+                    <div class="admin-kpi__value" th:text="${bookingCount}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi staff-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 7h16"></path>
+                        <path d="M4 17h16"></path>
+                        <path d="M6 7v10"></path>
+                        <path d="M18 7v10"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Phòng</div>
+                    <div class="admin-kpi__value" th:text="${showtime.room.name}">Phòng</div>
+                </div>
+            </div>
+            <div class="admin-kpi staff-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Giờ chiếu</div>
+                    <div class="admin-kpi__value" th:text="${#temporals.format(showtime.startTime, 'HH:mm')}">--</div>
+                </div>
+            </div>
+            <div class="admin-kpi staff-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Trạng thái</div>
+                    <div class="admin-kpi__value" th:text="${showtime.status}">SCHEDULED</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-card" style="margin-top:12px;">
+            <div class="admin-card__head">
+                <div class="admin-card__title">Danh sách booking</div>
+                <span class="admin-pill">Mã suất: <span th:text="${showtime.id}">0</span></span>
+            </div>
+            <div class="admin-card__body" style="padding:0;">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Booking</th>
+                        <th>Khách hàng</th>
+                        <th>Email</th>
+                        <th>Vé</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(bookings)}">
+                        <td colspan="8" style="padding:14px;">Chưa có booking.</td>
+                    </tr>
+                    <tr th:each="b : ${bookings}">
+                        <td><strong>#<span th:text="${b.bookingId}">0</span></strong></td>
+                        <td th:text="${b.customerName}">Khách hàng</td>
+                        <td th:text="${b.customerEmail}">email@example.com</td>
+                        <td th:text="${b.ticketCount}">0</td>
+                        <td th:text="${b.totalAmount}">0</td>
+                        <td>
+                            <span class="admin-badge admin-badge--ok" th:if="${b.status.name() == 'CONFIRMED'}">Đã xác nhận</span>
+                            <span class="admin-badge admin-badge--bad" th:if="${b.status.name() == 'CANCELLED'}">Đã hủy</span>
+                        </td>
+                        <td>
+                            <div style="font-weight:950;" th:text="${#temporals.format(b.createdAt, 'HH:mm')}">--</div>
+                            <div class="admin-subtitle" th:text="${#temporals.format(b.createdAt, 'dd/MM/yyyy')}">--</div>
+                        </td>
+                        <td>
+                            <a class="btn btn--primary btn--sm" th:href="@{/staff/bookings/{id}(id=${b.bookingId})}">Xem</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

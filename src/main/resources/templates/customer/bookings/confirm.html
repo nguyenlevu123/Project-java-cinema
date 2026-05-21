@@ -1,0 +1,189 @@
+<!--
+  File: confirm.html
+  CORE: CORE-06 - Dat ve & Transaction
+
+  Chuc nang:
+  - Trang xac nhan: show thong tin showtime + ghe da chon + tong tien.
+
+  Vi sao can:
+  - Cho customer xem lai truoc khi tao booking; buoc tao booking se chay trong transaction.
+-->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-booking-20260519')}"/>
+    <title>Confirm Booking</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/customer/movies}">Phim</a>
+            <a th:href="@{/customer/bookings/history}">Booking</a>
+            <a th:href="@{/profile}">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Xac nhan dat ve</h1>
+
+        <div class="btn-row">
+            <a class="btn btn--ghost" th:href="@{/customer/bookings/select-seats/{id}(id=${showtime.id})}">Quay lai chon ghe</a>
+        </div>
+
+        <div class="card card--accent">
+            <div class="card__body stack">
+                <p><b>Movie:</b> <span th:text="${showtime.movie.title}"></span></p>
+                <p><b>Room:</b> <span th:text="${showtime.room.name}"></span></p>
+                <p><b>Start:</b> <span th:text="${showtime.startTime}"></span></p>
+                <p><b>End:</b> <span th:text="${showtime.endTime}"></span></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card__body stack">
+                <h3>Selected seats</h3>
+                <div class="alert">
+                    <span th:if="${#lists.isEmpty(selectedSeats)}">-</span>
+                    <span th:each="s,st : ${selectedSeats}">
+                        <span th:text="${s.seatName}"></span><span th:if="${!st.last}">, </span>
+                    </span>
+                </div>
+
+                <h3>Total</h3>
+                <div class="alert"><b th:text="${totalAmount}"></b> VND</div>
+
+                <form id="bookingConfirmForm" th:action="@{/customer/bookings/create}" th:object="${bookingForm}" method="post">
+                    <input type="hidden" th:field="*{showtimeId}"/>
+                    <input th:each="sid : ${bookingForm.seatIds}" type="hidden" name="seatIds" th:value="${sid}"/>
+                    <div class="btn-row">
+                        <button id="openBookingConfirm" class="btn btn--primary" type="submit">Dat ve</button>
+                        <a class="btn btn--ghost"
+                           th:href="@{/customer/movies/{movieId}/showtimes(movieId=${showtime.movie.id}, date=${showtime.startTime.toLocalDate()})}">Huy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="bookingConfirmModal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__overlay" data-confirm-close></div>
+    <div class="confirm-modal__panel" role="dialog" aria-modal="true" aria-labelledby="bookingConfirmTitle">
+        <div class="confirm-modal__header">
+            <span class="confirm-modal__mark" aria-hidden="true"></span>
+            <div>
+                <h2 id="bookingConfirmTitle">Xac nhan dat ve</h2>
+                <p>Kiem tra lai thong tin truoc khi tao booking.</p>
+            </div>
+        </div>
+
+        <div class="confirm-modal__body">
+            <dl class="confirm-modal__summary">
+                <div>
+                    <dt>Movie</dt>
+                    <dd th:text="${showtime.movie.title}">Movie title</dd>
+                </div>
+                <div>
+                    <dt>Room</dt>
+                    <dd th:text="${showtime.room.name}">Room</dd>
+                </div>
+                <div>
+                    <dt>Seats</dt>
+                    <dd>
+                        <span th:if="${#lists.isEmpty(selectedSeats)}">-</span>
+                        <span th:each="s,st : ${selectedSeats}">
+                            <span th:text="${s.seatName}"></span><span th:if="${!st.last}">, </span>
+                        </span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Total</dt>
+                    <dd><span th:text="${totalAmount}">0</span> VND</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="confirm-modal__actions">
+            <button class="btn btn--ghost" type="button" data-confirm-close>Huy</button>
+            <button id="submitBookingConfirm" class="btn btn--primary" type="button">Xac nhan</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var form = document.getElementById('bookingConfirmForm');
+        var openButton = document.getElementById('openBookingConfirm');
+        var modal = document.getElementById('bookingConfirmModal');
+        var submitButton = document.getElementById('submitBookingConfirm');
+        var lastFocused = null;
+        var confirmed = false;
+
+        if (!form || !openButton || !modal || !submitButton) {
+            return;
+        }
+
+        function openModal() {
+            lastFocused = document.activeElement;
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            submitButton.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+
+            if (lastFocused) {
+                lastFocused.focus();
+            }
+        }
+
+        form.addEventListener('submit', function (event) {
+            if (confirmed) {
+                return;
+            }
+
+            event.preventDefault();
+            openModal();
+        });
+
+        submitButton.addEventListener('click', function () {
+            confirmed = true;
+
+            if (form.requestSubmit) {
+                form.requestSubmit();
+                return;
+            }
+
+            form.submit();
+        });
+
+        modal.querySelectorAll('[data-confirm-close]').forEach(function (button) {
+            button.addEventListener('click', closeModal);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+    })();
+</script>
+</body>
+</html>

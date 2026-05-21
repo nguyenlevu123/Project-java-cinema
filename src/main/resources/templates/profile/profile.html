@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-20260519')}"/>
+    <title>Profile</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/profile}" class="is-active">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Ho so cua toi</h1>
+
+        <div th:if="${profileUpdated}" class="alert alert--success">
+            Profile updated successfully.
+        </div>
+
+        <div class="card card--accent">
+            <div class="card__body stack">
+                <div class="stack">
+                    <p><b>Email:</b> <span th:text="${user.email}"></span></p>
+                    <p><b>Full name:</b> <span th:text="${user.fullName}"></span></p>
+                    <p><b>Role:</b> <span th:text="${user.role}"></span></p>
+                    <p><b>Status:</b> <span th:text="${user.status}"></span></p>
+                </div>
+                <div class="btn-row">
+                    <a class="btn btn--primary" th:href="@{/profile/edit}">Chinh sua</a>
+                    <a class="btn btn--ghost" th:href="@{/}">Trang chu</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-booking-20260519')}"/>
+    <title th:text="${movie.title}">Movie Detail</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/customer/movies}" class="is-active">Phim</a>
+            <a th:href="@{/customer/bookings/history}">Booking</a>
+            <a th:href="@{/profile}">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <div class="btn-row">
+            <a class="btn btn--ghost" th:href="@{/customer/movies}">Quay lại</a>
+        </div>
+
+        <section class="movie-detail-layout">
+            <div class="movie-detail-poster-frame">
+                <img th:if="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)}"
+                     th:src="${movie.posterUrl}"
+                     th:alt="${movie.title}"
+                     class="movie-detail-poster"/>
+                <div th:if="${movie.posterUrl == null or #strings.isEmpty(movie.posterUrl)}"
+                     class="poster-placeholder poster-placeholder--large">
+                    <span>Smart Cinema</span>
+                </div>
+            </div>
+
+            <div class="movie-detail-panel">
+                <p class="eyebrow">Movie Detail</p>
+                <h1 th:text="${movie.title}"></h1>
+                <p class="movie-detail-description"
+                   th:text="${#strings.isEmpty(movie.description) ? 'Thong tin phim dang duoc cap nhat.' : movie.description}"></p>
+
+                <dl class="movie-facts">
+                    <div>
+                        <dt>Thoi luong</dt>
+                        <dd th:text="${movie.durationMinutes} + ' phut'"></dd>
+                    </div>
+                    <div>
+                        <dt>Ngay khoi chieu</dt>
+                        <dd th:text="${movie.releaseDate != null ? movie.releaseDate : 'Dang cap nhat'}"></dd>
+                    </div>
+                    <div>
+                        <dt>The loai</dt>
+                        <dd th:text="${#lists.isEmpty(movie.genres) ? 'Dang cap nhat' : #strings.listJoin(movie.genres, ', ')}"></dd>
+                    </div>
+                    <div>
+                        <dt>Trang thai</dt>
+                        <dd th:text="${movie.status}"></dd>
+                    </div>
+                </dl>
+
+                <div class="btn-row">
+                    <a class="btn btn--primary" th:href="@{/customer/movies/{id}/showtimes(id=${movie.id})}">Mua vé</a>
+                    <a class="btn btn--ghost" th:href="@{/customer/movies}">Phim khác</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

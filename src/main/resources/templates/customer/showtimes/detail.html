@@ -1,0 +1,69 @@
+<!--
+  File: detail.html
+  CORE: CORE-08 - Kiem soat trang thai suat chieu
+
+  Chuc nang:
+  - Hien thi chi tiet suat chieu cho customer.
+  - Neu soldOut thi hien nhan "Het ve" va khong cho dat ve.
+
+  Vi sao can:
+  - CORE-08 yeu cau suat chieu het ve van xem duoc thong tin nhung khong duoc chon ghe/dat ve.
+-->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-booking-20260519')}"/>
+    <title>Showtime Detail</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/customer/movies}">Phim</a>
+            <a th:href="@{/customer/bookings/history}">Booking</a>
+            <a th:href="@{/profile}">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Showtime Detail</h1>
+
+        <div th:if="${showtimeSoldOut}" class="alert alert--danger">Showtime is sold out.</div>
+
+        <div class="btn-row">
+            <a class="btn btn--ghost" th:href="@{/customer/movies}">Quay lai chon phim</a>
+            <a class="btn btn--primary" th:if="${!showtime.soldOut}" th:href="@{/customer/bookings/select-seats/{id}(id=${showtime.id})}">Chon ghe</a>
+        </div>
+
+        <div class="card card--accent">
+            <div class="card__body stack">
+                <img th:if="${showtime.posterUrl != null and !#strings.isEmpty(showtime.posterUrl)}"
+                     th:src="${showtime.posterUrl}" alt="poster" class="poster-img-lg"/>
+
+                <div class="stack">
+                    <p><b>Movie:</b> <span th:text="${showtime.movieTitle}"></span></p>
+                    <p><b>Room:</b> <span th:text="${showtime.roomName}"></span></p>
+                    <p><b>Start:</b> <span th:text="${showtime.startTime}"></span></p>
+                    <p><b>End:</b> <span th:text="${showtime.endTime}"></span></p>
+                    <p><b>Status:</b> <span th:text="${showtime.status}"></span></p>
+                    <p th:if="${showtime.soldOut}" style="font-weight:900;color:#b51209">Het ve</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

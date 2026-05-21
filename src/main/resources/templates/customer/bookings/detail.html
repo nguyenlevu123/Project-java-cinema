@@ -1,0 +1,80 @@
+<!--
+  File: detail.html
+  CORE: CORE-07 - Tra cuu lich su dat ve
+
+  Chuc nang:
+  - Hien thi hoa don chi tiet cua 1 booking (JOIN users/bookings/tickets/seats/showtimes/movies/rooms).
+
+  Vi sao can:
+  - CORE-07 yeu cau hien thi day du thong tin booking va danh sach ghe da dat.
+-->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-booking-20260519')}"/>
+    <title>Booking Invoice</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/customer/movies}">Phim</a>
+            <a th:href="@{/customer/bookings/history}" class="is-active">Booking</a>
+            <a th:href="@{/profile}">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Booking Invoice</h1>
+
+        <div class="btn-row">
+            <a class="btn btn--ghost" th:href="@{/customer/bookings/history}">Back to history</a>
+            <form th:if="${canCancel}" th:action="@{/customer/bookings/{id}/cancel(id=${booking.bookingId})}" method="post">
+                <button class="btn btn--secondary" type="submit" onclick="return confirm('Huy ve?')">Huy ve</button>
+            </form>
+        </div>
+
+        <div th:if="${cancelSuccess}" class="alert alert--success">Cancel booking successfully.</div>
+        <div th:if="${cancelError}" class="alert alert--danger" th:text="${cancelError}"></div>
+
+        <div class="card card--accent">
+            <div class="card__body stack">
+                <p><b>Booking ID:</b> <span th:text="${booking.bookingId}"></span></p>
+                <p><b>Customer:</b> <span th:text="${booking.customerName}"></span></p>
+                <p><b>Email:</b> <span th:text="${booking.email}"></span></p>
+                <p><b>Movie:</b> <span th:text="${booking.movieTitle}"></span></p>
+                <p><b>Room:</b> <span th:text="${booking.roomName}"></span></p>
+                <p><b>Showtime:</b>
+                    <span th:text="${booking.startTime}"></span>
+                    <span> - </span>
+                    <span th:text="${booking.endTime}"></span>
+                </p>
+                <p><b>Seats:</b>
+                    <span th:if="${#lists.isEmpty(booking.seats)}">N/A</span>
+                    <span th:each="s,st : ${booking.seats}" th:if="${!#lists.isEmpty(booking.seats)}">
+                        <span th:text="${s}"></span><span th:if="${!st.last}">, </span>
+                    </span>
+                </p>
+                <p><b>Ticket count:</b> <span th:text="${booking.ticketCount}"></span></p>
+                <p><b>Total amount:</b> <span th:text="${booking.totalAmount}"></span> VND</p>
+                <p><b>Status:</b> <span th:text="${booking.status}"></span></p>
+                <p><b>Booked at:</b> <span th:text="${booking.createdAt}"></span></p>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-booking-20260519')}"/>
+    <title>Showtimes</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}">Trang chu</a>
+            <a th:href="@{/customer/movies}" class="is-active">Phim</a>
+            <a th:href="@{/customer/bookings/history}">Booking</a>
+            <a th:href="@{/profile}">Profile</a>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <div class="btn-row">
+            <a class="btn btn--ghost" th:href="@{/customer/movies/{id}(id=${movie.id})}">Chi tiết phim</a>
+            <a class="btn btn--ghost" th:href="@{/customer/movies}">Phim khác</a>
+        </div>
+
+        <section class="showtime-movie-summary">
+            <div class="showtime-poster-thumb">
+                <img th:if="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)}"
+                     th:src="${movie.posterUrl}"
+                     th:alt="${movie.title}"/>
+                <div th:if="${movie.posterUrl == null or #strings.isEmpty(movie.posterUrl)}"
+                     class="poster-placeholder poster-placeholder--thumb">
+                    <span>SC</span>
+                </div>
+            </div>
+            <div class="stack">
+                <p class="eyebrow">Buy Ticket</p>
+                <h1 th:text="${movie.title}"></h1>
+                <p class="movie-selection-meta">
+                    <span th:text="${movie.durationMinutes} + ' phut'"></span>
+                    <span th:if="${!#lists.isEmpty(movie.genres)}"> | </span>
+                    <span th:if="${!#lists.isEmpty(movie.genres)}" th:text="${#strings.listJoin(movie.genres, ', ')}"></span>
+                </p>
+            </div>
+        </section>
+
+        <section class="date-strip" aria-label="Chon ngay">
+            <a th:each="d : ${dateOptions}"
+               th:class="${d.selected} ? 'date-pill is-selected' : 'date-pill'"
+               th:href="@{/customer/movies/{id}/showtimes(id=${movie.id}, date=${d.date})}">
+                <span class="date-pill__dow" th:text="${d.dayOfWeek}"></span>
+                <span class="date-pill__day" th:text="${d.dayOfMonth}"></span>
+                <span class="date-pill__month" th:text="'Thang ' + ${d.month}"></span>
+            </a>
+        </section>
+
+        <section class="showtime-panel">
+            <div class="showtime-panel__head">
+                <h2>Suất chiếu</h2>
+                <p th:text="${selectedDate}"></p>
+            </div>
+
+            <div th:if="${#lists.isEmpty(groupedShowtimes)}" class="alert alert--warn">
+                Khong co suat chieu phu hop cho ngay da chon.
+            </div>
+
+            <div class="room-showtime-list" th:if="${!#lists.isEmpty(groupedShowtimes)}">
+                <div class="room-showtime" th:each="group : ${groupedShowtimes}">
+                    <h3 th:text="${group.roomName}"></h3>
+                    <div class="showtime-time-row">
+                        <th:block th:each="s : ${group.showtimes}">
+                            <a th:if="${!s.soldOut}"
+                               class="showtime-time"
+                               th:href="@{/customer/bookings/select-seats/{id}(id=${s.id})}"
+                               th:text="${s.time}"></a>
+                            <span th:if="${s.soldOut}"
+                                  class="showtime-time showtime-time--disabled"
+                                  th:text="${s.time}"></span>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

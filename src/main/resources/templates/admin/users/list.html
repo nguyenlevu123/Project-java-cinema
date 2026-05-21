@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title>Admin - Quản lý tài khoản</title>
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments/sidebar :: sidebar('users')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Quản lý danh sách tài khoản</h1>
+                <div class="admin-subtitle">Thêm mới, cập nhật thông tin và kiểm soát trạng thái các tài khoản trong hệ thống.</div>
+            </div>
+            <div class="admin-headtools">
+                <a class="btn btn--primary" th:href="@{/admin/users/create}">+ Thêm tài khoản mới</a>
+            </div>
+        </div>
+
+        <section class="admin-grid-4" aria-label="Thống kê tài khoản">
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Tổng tài khoản</div>
+                    <div class="admin-kpi__value" th:text="${userTotal}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Nhân viên (Staff)</div>
+                    <div class="admin-kpi__value" th:text="${userStaff}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Khách hàng (Customer)</div>
+                    <div class="admin-kpi__value" th:text="${userCustomer}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Bị khóa (Locked)</div>
+                    <div class="admin-kpi__value" th:text="${userLocked}">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thông báo từ hệ thống -->
+        <div th:if="${userSaved}" class="alert alert--success" style="margin-top:12px;">Thêm tài khoản mới thành công.</div>
+        <div th:if="${userUpdated}" class="alert alert--success" style="margin-top:12px;">Cập nhật thông tin tài khoản thành công.</div>
+        <div th:if="${userDeleted}" class="alert alert--success" style="margin-top:12px;">Đã xóa tài khoản thành công.</div>
+        <div th:if="${userNotFound}" class="alert alert--danger" style="margin-top:12px;">Không tìm thấy thông tin tài khoản.</div>
+        <div th:if="${userDeleteConflict}" class="alert alert--danger" style="margin-top:12px;">
+            Không thể xóa tài khoản này vì họ đã có lịch sử đặt vé hoặc hoạt động. Vui lòng chuyển trạng thái tài khoản sang <strong>Khóa (LOCKED)</strong> thay thế.
+        </div>
+
+        <!-- Bộ lọc tìm kiếm -->
+        <section class="admin-card" style="margin-top:12px;">
+            <div class="admin-card__body">
+                <form class="admin-filters" th:action="@{/admin/users}" method="get">
+                    <div class="admin-search" style="width:min(420px, 100%); box-shadow:var(--shadow-sm);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                        <input type="search" name="q" placeholder="Tìm tên hiển thị, email..." th:value="${q}"/>
+                    </div>
+
+                    <select class="admin-input" name="role">
+                        <option value="">Tất cả vai trò</option>
+                        <option th:each="r : ${allRoles}" th:value="${r}" th:text="${r.name()}"
+                                th:selected="${role != null and role == r}"></option>
+                    </select>
+
+                    <select class="admin-input" name="status">
+                        <option value="">Tất cả trạng thái</option>
+                        <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s.name()}"
+                                th:selected="${status != null and status == s}"></option>
+                    </select>
+
+                    <button class="btn btn--secondary btn--sm" type="submit">Lọc</button>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/admin/users}">Xóa lọc</a>
+                </form>
+            </div>
+        </section>
+
+        <!-- Bảng danh sách tài khoản -->
+        <section class="admin-card" style="margin-top:12px;">
+            <div class="admin-card__body" style="padding:0;">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th style="width:40%;">Tài khoản</th>
+                        <th>Vai trò</th>
+                        <th style="width:20%;">Trạng thái</th>
+                        <th style="width:20%;">Ngày tạo</th>
+                        <th style="width:120px;">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="5" style="padding:14px; text-align:center;">Không tìm thấy tài khoản nào.</td>
+                    </tr>
+                    <tr th:each="u : ${users}">
+                        <td>
+                            <div class="admin-row-title">
+                                <div class="admin-avatar" aria-hidden="true" style="width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--gray-100); color:var(--gray-600); margin-right:12px;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px; height:18px;">
+                                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="font-weight:750; color:var(--black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                                         th:text="${u.fullName}">User Full Name</div>
+                                    <div class="admin-subtitle" style="margin-top:2px;" th:text="${u.email}">
+                                        user@example.com
+                                    </div>
+                                    <div class="admin-subtitle" style="font-size:11px; margin-top:2px;">
+                                        ID: <span th:text="${u.id}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="admin-badge admin-badge--ok" th:if="${u.role.name() == 'ADMIN'}" style="background-color: #fef3c7; color: #d97706; border-color: #fde68a;">ADMIN</span>
+                            <span class="admin-badge admin-badge--ok" th:if="${u.role.name() == 'STAFF'}" style="background-color: #e0f2fe; color: #0284c7; border-color: #bae6fd;">STAFF</span>
+                            <span class="admin-badge admin-badge--ok" th:if="${u.role.name() == 'CUSTOMER'}" style="background-color: #f3f4f6; color: #4b5563; border-color: #e5e7eb;">CUSTOMER</span>
+                        </td>
+                        <td>
+                            <span class="admin-badge admin-badge--ok" th:if="${u.status.name() == 'ACTIVE'}">Hoạt động</span>
+                            <span class="admin-badge admin-badge--bad" th:if="${u.status.name() == 'LOCKED'}">Bị khóa</span>
+                        </td>
+                        <td th:text="${u.createdAt != null ? #temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="admin-action" th:href="@{/admin/users/edit/{id}(id=${u.id})}" title="Chỉnh sửa" aria-label="Chỉnh sửa">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"></path>
+                                    </svg>
+                                </a>
+                                <form th:action="@{/admin/users/delete/{id}(id=${u.id})}" method="post" style="display:inline;">
+                                    <button class="admin-action" type="submit" title="Xóa" aria-label="Xóa"
+                                            onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản này không?');">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M3 6h18"></path>
+                                            <path d="M8 6V4h8v2"></path>
+                                            <path d="M19 6l-1 14H6L5 6"></path>
+                                            <path d="M10 11v6"></path>
+                                            <path d="M14 11v6"></path>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

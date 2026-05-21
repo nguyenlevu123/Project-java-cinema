@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='cgv-20260519')}"/>
+    <title>Access Denied</title>
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar__inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-badge" aria-hidden="true"></span>
+            <span>Smart Cinema</span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}" class="is-active">Trang chu</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="container stack">
+        <h1>Access Denied</h1>
+        <div class="alert alert--danger">You do not have permission to access this page.</div>
+        <div class="btn-row">
+            <a class="btn btn--primary" th:href="@{/}">Ve trang chu</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

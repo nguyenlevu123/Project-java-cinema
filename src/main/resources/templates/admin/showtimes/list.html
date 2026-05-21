@@ -1,0 +1,287 @@
+<!--
+  File: list.html
+  CORE: CORE-05 - Quan ly suat chieu & chong xung dot phong
+
+  Chuc nang:
+  - Hien thi danh sach suat chieu (Admin).
+
+  Vi sao can:
+  - UI quan tri de xem nhanh lich chieu va thao tac CRUD.
+-->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title>Admin - Lich chieu</title>
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside class="admin-sidebar" th:replace="~{admin/fragments/sidebar :: sidebar('showtimes')}">
+        <a class="admin-brand" th:href="@{/admin/home}">
+            <span class="admin-brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 4h10a2 2 0 0 1 2 2v2H5V6a2 2 0 0 1 2-2Z"></path>
+                    <path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8Z"></path>
+                    <path d="M9 14h6"></path>
+                </svg>
+            </span>
+            <span>SMART CINEMA</span>
+        </a>
+
+        <div class="admin-usercard">
+            <div class="admin-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <div>
+                <div class="admin-user__name"
+                     th:text="${sessionUser != null ? sessionUser.fullName : 'Quan tri vien'}">Quan tri vien</div>
+                <div class="admin-user__meta">He thong SMART CINEMA</div>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <a th:href="@{/admin/home}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 13h8V3H3v10Z"></path>
+                        <path d="M13 21h8V11h-8v10Z"></path>
+                        <path d="M13 3h8v6h-8V3Z"></path>
+                        <path d="M3 21h8v-6H3v6Z"></path>
+                    </svg>
+                </span>
+                Tong quan
+            </a>
+            <a th:href="@{/admin/movies}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 7h16"></path>
+                        <path d="M4 17h16"></path>
+                        <path d="M6 7v10"></path>
+                        <path d="M18 7v10"></path>
+                        <path d="M9 7v10"></path>
+                        <path d="M15 7v10"></path>
+                    </svg>
+                </span>
+                Quan ly phim
+            </a>
+            <a class="is-active" th:href="@{/admin/showtimes}">
+                <span class="admin-nav__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 2v3"></path>
+                        <path d="M16 2v3"></path>
+                        <path d="M3 7h18"></path>
+                        <path d="M5 22h14a2 2 0 0 0 2-2V7H3v13a2 2 0 0 0 2 2Z"></path>
+                        <path d="M8 11h4"></path>
+                        <path d="M8 15h6"></path>
+                    </svg>
+                </span>
+                Lich chieu
+            </a>
+        </nav>
+
+        <div class="admin-sidebar__footer">
+            <a class="admin-export" href="#" onclick="return false;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
+                    <path d="M12 3v12"></path>
+                    <path d="m7 10 5 5 5-5"></path>
+                    <path d="M5 21h14"></path>
+                </svg>
+                Xuat bao cao
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Lich Chieu Phim</h1>
+                <div class="admin-subtitle">Quan ly va dieu phoi cac suat chieu tai he thong rap.</div>
+            </div>
+            <div class="admin-headtools">
+                <span class="admin-pill">Hom nay: <span th:text="${today}">--</span></span>
+            </div>
+        </div>
+
+        <div th:if="${showtimeSaved}" class="alert alert--success">Tao suat chieu thanh cong.</div>
+        <div th:if="${showtimeDeleted}" class="alert alert--success">Da xoa suat chieu.</div>
+        <div th:if="${showtimeNotFound}" class="alert alert--danger">Khong tim thay suat chieu.</div>
+
+        <section class="admin-grid-2wide" style="margin-top:12px;">
+            <div class="admin-card">
+                <div class="admin-card__head">
+                    <div class="admin-card__title">Tao Suat Chieu Moi</div>
+                </div>
+                <div class="admin-card__body">
+                    <form th:action="@{/admin/showtimes/save}" th:object="${showtimeForm}" method="post" class="stack" style="gap:10px;">
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert--danger">
+                            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+
+                        <div class="field">
+                            <label>Chon phim</label>
+                            <select class="admin-input" th:field="*{movieId}">
+                                <option value="" disabled selected>Chon phim</option>
+                                <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"></option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('movieId')}" th:errors="*{movieId}"></div>
+                        </div>
+
+                        <div class="field">
+                            <label>Ngay chieu</label>
+                            <input class="admin-input" type="datetime-local" th:field="*{startTime}" step="60"/>
+                            <div th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
+                        </div>
+
+                        <div class="field">
+                            <label>Phong chieu</label>
+                            <select class="admin-input" th:field="*{roomId}">
+                                <option value="" disabled selected>Chon phong</option>
+                                <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.name}"></option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('roomId')}" th:errors="*{roomId}"></div>
+                        </div>
+
+                        <div class="field">
+                            <label>Trang thai</label>
+                            <select class="admin-input" th:field="*{status}">
+                                <option value="" disabled>Chon trang thai</option>
+                                <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+                        </div>
+
+                        <button class="btn btn--primary" type="submit" style="width:100%;">Xac nhan tao suat chieu</button>
+
+                        <div class="admin-grid-2" style="grid-template-columns: 1fr 1fr; margin-top:6px;">
+                            <div class="admin-kpi" style="box-shadow:var(--shadow-sm); grid-template-columns: 1fr;">
+                                <div>
+                                    <div class="admin-kpi__label">Tong suat hom nay</div>
+                                    <div class="admin-kpi__value" th:text="${todayShowtimeCount}">0</div>
+                                </div>
+                            </div>
+                            <div class="admin-kpi" style="box-shadow:var(--shadow-sm); grid-template-columns: 1fr;">
+                                <div>
+                                    <div class="admin-kpi__label">Ti le lap day</div>
+                                    <div class="admin-kpi__value"><span th:text="${fillRatePct}">0</span>%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-subtitle">
+                            End time se duoc tinh tu dong (thoi luong phim + 15 phut don dep).
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card__head">
+                    <div class="admin-card__title">Danh sach</div>
+                    <div class="admin-headtools">
+                        <a class="btn btn--ghost btn--sm" th:href="@{/admin/showtimes}">Lam moi</a>
+                    </div>
+                </div>
+                <div class="admin-card__body" style="padding:0;">
+                    <table class="admin-table">
+                        <thead>
+                        <tr>
+                            <th style="width:44%;">Phim & dinh dang</th>
+                            <th style="width:100px;">Phong</th>
+                            <th style="width:220px;">Thoi gian</th>
+                            <th style="width:140px;">Trang thai</th>
+                            <th style="width:120px;">Thao tac</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(showtimes)}">
+                            <td colspan="5" style="padding:14px;">Khong co suat chieu nao.</td>
+                        </tr>
+                        <tr th:each="s : ${showtimes}">
+                            <td>
+                                <div style="font-weight:950; color:var(--black);" th:text="${s.movie.title}">Movie</div>
+                                <div class="admin-subtitle" style="margin-top:2px;">
+                                    ID: <span th:text="${s.id}">0</span>
+                                </div>
+                            </td>
+                            <td th:text="${s.room.name}">Phong</td>
+                            <td>
+                                <div style="font-weight:950;"
+                                     th:text="${#temporals.format(s.startTime, 'HH:mm') + ' - ' + #temporals.format(s.endTime, 'HH:mm')}">--</div>
+                                <div class="admin-subtitle" th:text="${#temporals.format(s.startTime, 'dd/MM/yyyy')}">--</div>
+                            </td>
+                            <td>
+                                <span class="admin-badge admin-badge--bad" th:if="${s.status.name() == 'CANCELLED'}">Da huy</span>
+                                <span class="admin-badge admin-badge--warn"
+                                      th:if="${s.status.name() != 'CANCELLED' and s.endTime != null and s.endTime.isBefore(now)}">Hoan tat</span>
+                                <span class="admin-badge admin-badge--ok"
+                                      th:if="${s.status.name() != 'CANCELLED' and (s.endTime == null or !s.endTime.isBefore(now))}">Sap chieu</span>
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="admin-action" th:href="@{/admin/showtimes/{id}(id=${s.id})}" title="Xem chi tiet" aria-label="Xem chi tiet">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </a>
+                                    <a class="admin-action" th:href="@{/admin/showtimes/edit/{id}(id=${s.id})}" title="Chinh sua" aria-label="Chinh sua">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 20h9"></path>
+                                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"></path>
+                                        </svg>
+                                    </a>
+                                    <form th:action="@{/admin/showtimes/delete/{id}(id=${s.id})}" method="post" style="display:inline">
+                                        <button class="admin-action" type="submit" title="Xoa" aria-label="Xoa"
+                                                onclick="return confirm('Delete this showtime?')">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M3 6h18"></path>
+                                                <path d="M8 6V4h8v2"></path>
+                                                <path d="M19 6l-1 14H6L5 6"></path>
+                                                <path d="M10 11v6"></path>
+                                                <path d="M14 11v6"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer class="admin-footer" hidden>
+            <div class="admin-footer__grid">
+                <div>
+                    <h3>SMART CINEMA</h3>
+                    <p>Premium Cinema Experience. Trải nghiệm điện ảnh đỉnh cao với công nghệ hiện đại nhất.</p>
+                </div>
+                <div>
+                    <h3>CÔNG TY</h3>
+                    <p>Về chúng tôi</p>
+                    <p>Hệ thống rạp</p>
+                    <p>Tin tức</p>
+                </div>
+                <div>
+                    <h3>CHÍNH SÁCH</h3>
+                    <p>Điều khoản sử dụng</p>
+                    <p>Chính sách bảo mật</p>
+                    <p>Liên hệ</p>
+                </div>
+                <div>
+                    <h3>KẾT NỐI</h3>
+                    <p>Hotline hỗ trợ quầy vé</p>
+                    <p>support@smartcinema.local</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+</div>
+</body>
+</html>

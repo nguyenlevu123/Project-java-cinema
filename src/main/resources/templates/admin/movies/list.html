@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css(v='ops-20260519')}"/>
+    <title>Admin - Quan ly phim</title>
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments/sidebar :: sidebar('movies')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-pagehead">
+            <div>
+                <h1>Quan ly danh sach phim</h1>
+                <div class="admin-subtitle">Cap nhat, chinh sua va theo doi trang thai cac bo phim trong he thong.</div>
+            </div>
+            <div class="admin-headtools">
+                <a class="btn btn--primary" th:href="@{/admin/movies/create}">+ Them phim moi</a>
+            </div>
+        </div>
+
+        <section class="admin-grid-4" aria-label="Thong ke phim">
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 7h16"></path>
+                        <path d="M4 17h16"></path>
+                        <path d="M6 7v10"></path>
+                        <path d="M18 7v10"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Tong so phim</div>
+                    <div class="admin-kpi__value" th:text="${movieTotal}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14"></path>
+                        <path d="M12 5v14"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Dang chieu</div>
+                    <div class="admin-kpi__value" th:text="${movieNow}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 8v4l3 3"></path>
+                        <circle cx="12" cy="12" r="9"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Sap khoi chieu</div>
+                    <div class="admin-kpi__value" th:text="${movieSoon}">0</div>
+                </div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M8 12h8"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="admin-kpi__label">Ngung chieu</div>
+                    <div class="admin-kpi__value" th:text="${movieInactive}">0</div>
+                </div>
+            </div>
+        </section>
+
+        <div th:if="${movieSaved}" class="alert alert--success" style="margin-top:12px;">Them phim thanh cong.</div>
+        <div th:if="${movieDeleted}" class="alert alert--success" style="margin-top:12px;">Da xoa phim.</div>
+        <div th:if="${movieNotFound}" class="alert alert--danger" style="margin-top:12px;">Khong tim thay phim.</div>
+
+        <section class="admin-card" style="margin-top:12px;">
+            <div class="admin-card__body">
+                <form class="admin-filters" th:action="@{/admin/movies}" method="get">
+                    <div class="admin-search" style="width:min(420px, 100%); box-shadow:var(--shadow-sm);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                        <input type="search" name="q" placeholder="Tim ten phim..." th:value="${q}"/>
+                    </div>
+
+                    <select class="admin-input" name="genreId">
+                        <option value="">Tat ca the loai</option>
+                        <option th:each="g : ${allGenres}" th:value="${g.id}" th:text="${g.name}"
+                                th:selected="${genreId != null and genreId == g.id}"></option>
+                    </select>
+
+                    <select class="admin-input" name="status">
+                        <option value="">Tat ca trang thai</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${status != null and status == s}"></option>
+                    </select>
+
+                    <button class="btn btn--secondary btn--sm" type="submit">Loc</button>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/admin/movies}">Xoa loc</a>
+                </form>
+            </div>
+        </section>
+
+        <section class="admin-card" style="margin-top:12px;">
+            <div class="admin-card__body" style="padding:0;">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th style="width:38%;">Phim</th>
+                        <th>The loai</th>
+                        <th style="width:120px;">Thoi luong</th>
+                        <th style="width:130px;">Khoi chieu</th>
+                        <th style="width:130px;">Trang thai</th>
+                        <th style="width:120px;">Thao tac</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(movies)}">
+                        <td colspan="6" style="padding:14px;">Khong co phim nao.</td>
+                    </tr>
+                    <tr th:each="m : ${movies}">
+                        <td>
+                            <div class="admin-row-title">
+                                <div class="admin-thumb">
+                                    <img th:if="${m.posterUrl != null and !#strings.isEmpty(m.posterUrl)}" th:src="${m.posterUrl}" alt="poster"/>
+                                    <img th:if="${m.posterUrl == null or #strings.isEmpty(m.posterUrl)}"
+                                         src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="poster"/>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="font-weight:950; color:var(--black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                                         th:text="${m.title}">Movie title</div>
+                                    <div class="admin-subtitle" style="margin-top:2px;">
+                                        ID: <span th:text="${m.id}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${#strings.isEmpty(movieGenreNames[m.id]) ? '-' : movieGenreNames[m.id]}">-</td>
+                        <td th:text="${m.durationMinutes} + ' phut'">0 phut</td>
+                        <td th:text="${m.releaseDate != null ? m.releaseDate : '-'}">-</td>
+                        <td>
+                            <span class="admin-badge admin-badge--ok" th:if="${m.status.name() == 'ACTIVE'}">Dang chieu</span>
+                            <span class="admin-badge admin-badge--bad" th:if="${m.status.name() != 'ACTIVE'}">Ngung chieu</span>
+                        </td>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="admin-action" th:href="@{/admin/movies/{id}(id=${m.id})}" title="Xem chi tiet" aria-label="Xem chi tiet">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </a>
+                                <a class="admin-action" th:href="@{/admin/movies/edit/{id}(id=${m.id})}" title="Chinh sua" aria-label="Chinh sua">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"></path>
+                                    </svg>
+                                </a>
+                                <form th:action="@{/admin/movies/delete/{id}(id=${m.id})}" method="post" style="display:inline;">
+                                    <button class="admin-action" type="submit" title="Xoa" aria-label="Xoa"
+                                            onclick="return confirm('Ban co chac muon xoa phim nay?');">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M3 6h18"></path>
+                                            <path d="M8 6V4h8v2"></path>
+                                            <path d="M19 6l-1 14H6L5 6"></path>
+                                            <path d="M10 11v6"></path>
+                                            <path d="M14 11v6"></path>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
+
