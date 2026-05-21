@@ -151,7 +151,7 @@ CREATE TABLE tickets (
 -- =========================
 
 INSERT INTO users (id, email, full_name, password_hash, role, status) VALUES
-(1, 'admin@cinema.com', 'Quản trị viên', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN', 'ACTIVE'),
+(1, 'admin@cinema.com', 'Quản trị viên', '123456', 'ADMIN', 'ACTIVE'),
 (2, 'staff@cinema.com', 'Nhân viên rạp', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'STAFF', 'ACTIVE'),
 (3, 'customer@cinema.com', 'Khách hàng mẫu', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'CUSTOMER', 'ACTIVE'),
 (4, 'locked@cinema.com', 'Tài khoản bị khóa', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'CUSTOMER', 'LOCKED');
