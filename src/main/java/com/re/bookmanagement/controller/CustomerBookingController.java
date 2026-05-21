@@ -26,6 +26,9 @@ public class CustomerBookingController {
         this.bookingService = bookingService;
     }
 
+    /**
+     * Hiển thị trang chọn ghế ngồi cho buổi chiếu, kiểm tra tình trạng buổi chiếu trước khi cho phép chọn.
+     */
     @GetMapping("/bookings/select-seats/{showtimeId}")
     public String selectSeats(@PathVariable("showtimeId") long showtimeId,
                               Model model,
@@ -56,6 +59,9 @@ public class CustomerBookingController {
         }
     }
 
+    /**
+     * Hiển thị trang xác nhận đặt vé với danh sách ghế đã chọn và tổng tiền thanh toán.
+     */
     @PostMapping("/bookings/confirm")
     public String confirm(@Valid @ModelAttribute("bookingForm") BookingForm form,
                           BindingResult bindingResult,
@@ -91,6 +97,9 @@ public class CustomerBookingController {
         return "redirect:/customer/bookings/select-seats/" + form.getShowtimeId();
     }
 
+    /**
+     * Xử lý tạo đơn đặt vé sau khi khách hàng xác nhận (kiểm tra ghế trống và tình trạng buổi chiếu).
+     */
     @PostMapping("/bookings/create")
     public String create(@Valid @ModelAttribute("bookingForm") BookingForm form,
                          BindingResult bindingResult,
@@ -121,6 +130,9 @@ public class CustomerBookingController {
         return "redirect:/customer/bookings/select-seats/" + form.getShowtimeId();
     }
 
+    /**
+     * Hiển thị trang thông báo đặt vé thành công với thông tin chi tiết đơn hàng.
+     */
     @GetMapping("/bookings/success/{bookingId}")
     public String success(@PathVariable("bookingId") long bookingId, Model model, RedirectAttributes redirectAttributes) {
         try {

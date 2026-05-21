@@ -27,6 +27,9 @@ public class AdminShowtimeController {
         this.showtimeService = showtimeService;
     }
 
+    /**
+     * Hiển thị danh sách lịch chiếu, nạp form tạo mới lịch chiếu trống và thống kê số lịch chiếu trong ngày.
+     */
     @GetMapping
     public String list(Model model) {
         java.util.List<Showtime> all = showtimeService.getAllShowtimes();
@@ -48,12 +51,17 @@ public class AdminShowtimeController {
         return "admin/showtimes/list";
     }
 
+    /**
+     * Chuyển hướng yêu cầu tạo mới về trang danh sách lịch chiếu.
+     */
     @GetMapping("/create")
     public String createForm(Model model) {
-        
         return "redirect:/admin/showtimes";
     }
 
+    /**
+     * Xử lý lưu lịch chiếu mới (kiểm tra tính hợp lệ, phát hiện trùng lịch chiếu phòng và lỗi liên kết phim/phòng).
+     */
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("showtimeForm") ShowtimeForm form,
                        BindingResult bindingResult,
@@ -79,6 +87,9 @@ public class AdminShowtimeController {
         return "redirect:/admin/showtimes";
     }
 
+    /**
+     * Hiển thị chi tiết của một lịch chiếu cụ thể theo ID.
+     */
     @GetMapping("/{id}")
     public String detail(@PathVariable("id") long id, Model model, RedirectAttributes redirectAttributes) {
         try {
@@ -91,6 +102,9 @@ public class AdminShowtimeController {
         }
     }
 
+    /**
+     * Hiển thị form chỉnh sửa lịch chiếu cho lịch chiếu có ID tương ứng.
+     */
     @GetMapping("/edit/{id}")
     public String editForm(@PathVariable("id") long id, Model model, RedirectAttributes redirectAttributes) {
         try {
@@ -107,6 +121,9 @@ public class AdminShowtimeController {
         }
     }
 
+    /**
+     * Xử lý cập nhật thông tin lịch chiếu sau khi người dùng chỉnh sửa (kiểm tra tính hợp lệ và trùng lịch phòng).
+     */
     @PostMapping("/update/{id}")
     public String update(@PathVariable("id") long id,
                          @Valid @ModelAttribute("showtimeForm") ShowtimeForm form,
@@ -136,6 +153,9 @@ public class AdminShowtimeController {
         return "redirect:/admin/showtimes/edit/" + id;
     }
 
+    /**
+     * Xóa một lịch chiếu cụ thể theo ID.
+     */
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable("id") long id, RedirectAttributes redirectAttributes) {
         try {
@@ -147,6 +167,9 @@ public class AdminShowtimeController {
         return "redirect:/admin/showtimes";
     }
 
+    /**
+     * Nạp toàn bộ danh sách Phim, Phòng chiếu và Trạng thái lịch chiếu vào model cho select box hiển thị.
+     */
     private void addLookups(Model model) {
         model.addAttribute("movies", showtimeService.getAllMovies());
         model.addAttribute("rooms", showtimeService.getAllRooms());

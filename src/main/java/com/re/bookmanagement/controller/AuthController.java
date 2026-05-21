@@ -29,6 +29,9 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /**
+     * Hiển thị form đăng ký tài khoản mới cho người dùng.
+     */
     @GetMapping("/register")  
     public String registerForm(Model model) {
         if (!model.containsAttribute("registerForm")) {
@@ -37,6 +40,9 @@ public class AuthController {
         return "auth/register";
     }  
 
+    /**
+     * Xử lý đăng ký tài khoản mới (kiểm tra dữ liệu hợp lệ và email trùng lặp).
+     */
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registerForm") RegisterForm form, BindingResult bindingResult,
             RedirectAttributes redirectAttributes
@@ -60,6 +66,9 @@ public class AuthController {
         return "redirect:/auth/login";
     }
 
+    /**
+     * Hiển thị form đăng nhập cho người dùng.
+     */
     @GetMapping("/login")
     public String loginForm(Model model) {
         if (!model.containsAttribute("loginForm")) {
@@ -68,6 +77,9 @@ public class AuthController {
         return "auth/login";
     }
 
+    /**
+     * Xử lý đăng nhập (kiểm tra thông tin xác thực, trạng thái tài khoản và thiết lập phiên làm việc).
+     */
     @PostMapping("/login")
     public String login(
             @Valid @ModelAttribute("loginForm") LoginForm form,
@@ -96,6 +108,9 @@ public class AuthController {
         return "redirect:/auth/login";
     }
 
+    /**
+     * Xử lý đăng xuất, hủy phiên làm việc hiện tại và chuyển hướng về trang đăng nhập.
+     */
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();

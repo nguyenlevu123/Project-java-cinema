@@ -20,11 +20,17 @@ public class CustomerShowtimeController {
         this.showtimeService = showtimeService;
     }
 
+    /**
+     * Chuyển hướng sang trang danh sách phìm khi khách hàng truy cập mục lịch chiếu.
+     */
     @GetMapping
     public String list() {
         return "redirect:/customer/movies";
     }
 
+    /**
+     * Hiển thị chi tiết một lịch chiếu cụ thể, kiểm tra tình trạng khả dụng trước khi hiển thị.
+     */
     @GetMapping("/{showtimeId}")
     public String detail(@PathVariable("showtimeId") long showtimeId,
                          Model model,

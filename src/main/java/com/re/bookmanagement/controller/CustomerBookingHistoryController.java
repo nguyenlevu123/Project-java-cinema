@@ -29,6 +29,9 @@ public class CustomerBookingHistoryController {
         this.bookingService = bookingService;
     }
 
+    /**
+     * Hiển thị lịch sử đặt vé của khách hàng hiện tại, kèm theo danh sách đơn vé có thể hủy.
+     */
     @GetMapping("/history")
     public String history(HttpSession session, Model model) {
         Long userId = SessionAuth.getUserId(session);
@@ -44,6 +47,9 @@ public class CustomerBookingHistoryController {
         return "customer/bookings/history";
     }
 
+    /**
+     * Hiển thị chi tiết một đơn đặt vé, kiểm tra quyền truy cập của người dùng hiện tại.
+     */
     @GetMapping("/{bookingId}")
     public String detail(@PathVariable("bookingId") long bookingId,
                          HttpSession session,
@@ -64,6 +70,9 @@ public class CustomerBookingHistoryController {
     }
 
     
+    /**
+     * Xử lý yêu cầu hủy đặt vé của khách hàng theo ID đơn hàng.
+     */
     @PostMapping("/{bookingId}/cancel")
     public String cancel(@PathVariable("bookingId") long bookingId,
                          HttpSession session,

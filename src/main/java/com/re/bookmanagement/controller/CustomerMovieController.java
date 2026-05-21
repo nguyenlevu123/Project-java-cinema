@@ -33,6 +33,9 @@ public class CustomerMovieController {
         this.showtimeService = showtimeService;
     }
 
+    /**
+     * Hiển thị danh sách phìm đang hoạt động dành cho khách hàng.
+     */
     @GetMapping
     public String list(Model model) {
         List<CustomerMovieCardDTO> movies = movieService.getActiveMoviesForCustomer();
@@ -40,6 +43,9 @@ public class CustomerMovieController {
         return "customer/movies/list";
     }
 
+    /**
+     * Hiển thị trang chi tiết thông tin một bộ phìm cụ thể theo ID.
+     */
     @GetMapping("/{movieId}")
     public String detail(@PathVariable("movieId") long movieId,
                          Model model,
@@ -54,6 +60,9 @@ public class CustomerMovieController {
         }
     }
 
+    /**
+     * Hiển thị danh sách lịch chiếu của một bộ phìm theo ngày, có tùy chọn chọn ngày xem.
+     */
     @GetMapping("/{movieId}/showtimes")
     public String showtimes(@PathVariable("movieId") long movieId,
                             @RequestParam(value = "date", required = false)
@@ -76,6 +85,9 @@ public class CustomerMovieController {
         }
     }
 
+    /**
+     * Chuẩn hóa ngày được chọn, trả về ngày hôm nay nếu ngày truyền vào là null hoặc đã qua.
+     */
     private LocalDate normalizeSelectedDate(LocalDate date) {
         LocalDate today = LocalDate.now();
         if (date == null || date.isBefore(today)) {
@@ -84,6 +96,9 @@ public class CustomerMovieController {
         return date;
     }
 
+    /**
+     * Xây dựng danh sách tùy chọn ngày xem trong 14 ngày tiếp theo (tính từ hôm nay) cho bộ phìm.
+     */
     private List<DateOptionDTO> buildDateOptions(LocalDate selectedDate) {
         Locale locale = Locale.forLanguageTag("vi-VN");
         DateTimeFormatter dayFormatter = DateTimeFormatter.ofPattern("EEE", locale);

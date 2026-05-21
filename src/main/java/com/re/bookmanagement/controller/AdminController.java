@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.time.Year;
 import java.util.List;
 
-
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
@@ -31,6 +30,9 @@ public class AdminController {
         this.userService = userService;
     }
 
+    /**
+     * Hiển thị trang chủ dành cho quản trị viên (Admin), hiển thị thống kê tổng quan (phim, lịch chiếu, vé đặt, người dùng) và phim nổi bật.
+     */
     @GetMapping("/home")
     public String home(Model model) {
         long movieCount = movieService.getAllMovies().size();
@@ -44,7 +46,6 @@ public class AdminController {
         model.addAttribute("userCount", userCount);
         model.addAttribute("currentYear", Year.now().getValue());
 
-        
         List<String> topMovies = movieService.getTopMovieTitles(4);
         model.addAttribute("topMovies", topMovies);
         model.addAttribute("topMovieRates", List.of(85, 72, 68, 60));

@@ -18,6 +18,9 @@ public class CustomerController {
         this.movieService = movieService;
     }
 
+    /**
+     * Hiển thị trang chủ dành cho khách hàng, bao gồm bộ phim nổi bật và danh sách phim đang chiếu.
+     */
     @GetMapping("/home")
     public String home(Model model) {
         List<CustomerMovieCardDTO> activeMovies = movieService.getActiveMoviesForCustomer();
